@@ -1,95 +1,95 @@
-# Как запустить Smart Check-In
+# How to run Smart Check-In
 
-Локальный проект состоит из PostgreSQL в Docker, Express API и frontend на Next.js.
-Запускай их в порядке: база данных → backend → frontend.
-В коде подключены API и страницы для Users и Courses.
+The local project consists of PostgreSQL in Docker, an Express API, and a Next.js frontend.
+Start them in this order: database → backend → frontend.
+The code currently registers the API routes and pages for Users and Courses.
 
-## Обычный запуск
+## Regular startup
 
-Если зависимости уже установлены, `.env` настроен, Prisma Client сгенерирован
-и база подготовлена, достаточно следующих шагов.
+If dependencies are already installed, `.env` is configured, Prisma Client has been
+generated, and the database is ready, follow these steps.
 
-### Запуск PostgreSQL и backend в первом терминале
+### Start PostgreSQL and the backend in the first terminal
 
-Перейди в корень проекта:
+Go to the project root:
 
 ```bash
 cd /home/sergey/smart-check-in-crud
 ```
 
-На другом компьютере используй путь к своей копии проекта.
+On another computer, use the path to your own copy of the project.
 
-Запусти существующий контейнер и проверь готовность базы:
+Start the existing container and check that the database is ready:
 
 ```bash
 docker start crud-db
 docker exec crud-db pg_isready -U postgres -d crud_app
 ```
 
-Ожидаемый ответ проверки — `accepting connections`. После него запусти API:
+The readiness check should return `accepting connections`. Then start the API:
 
 ```bash
 npm run dev
 ```
 
-Адрес API: <http://localhost:4000>. Оставь терминал открытым.
+API address: <http://localhost:4000>. Keep this terminal open.
 
-### Запуск frontend во втором терминале
+### Start the frontend in the second terminal
 
 ```bash
 cd /home/sergey/smart-check-in-crud/web
 npm run dev
 ```
 
-Открой <http://localhost:3000>. Если Next.js выбрал другой порт, используй адрес
-из его вывода. Этот терминал тоже должен оставаться открытым.
+Open <http://localhost:3000>. If Next.js selects a different port, use the address
+printed in its output. Keep this terminal open too.
 
-Frontend отправляет запросы на `/api/v1`, а Next.js перенаправляет их на
-`http://localhost:4000/api/v1`. Поэтому backend должен работать на порту `4000`
-или нужно согласованно изменить `web/next.config.ts`.
+The frontend sends requests to `/api/v1`, and Next.js forwards them to
+`http://localhost:4000/api/v1`. The backend must therefore run on port `4000`,
+or you must update `web/next.config.ts` to match.
 
-## Подготовка после клонирования
+## Setup after cloning
 
-Нужны Node.js 22.12 или новее в ветке 22, либо Node.js 24, npm и работающий Docker.
-Команды ниже выполняются из корня проекта.
+You need Node.js 22.12 or later in the 22.x release line, or Node.js 24, npm, and
+a running Docker installation. Run the commands below from the project root.
 
-### Установка зависимостей
+### Install dependencies
 
 ```bash
 npm ci
 npm --prefix web ci
 ```
 
-В проекте два `package.json`, поэтому зависимости устанавливаются отдельно.
-Оба `package-lock.json` должны храниться в Git.
+The project has two `package.json` files, so dependencies are installed separately.
+Keep both `package-lock.json` files in Git.
 
-### Переменные окружения
+### Environment variables
 
-Если `.env` ещё нет, создай его из шаблона:
+If `.env` does not exist yet, create it from the template:
 
 ```bash
 cp .env.example .env
 ```
 
-Не перезаписывай уже настроенный `.env`. Замени `CHANGE_ME` в `DATABASE_URL`
-на пароль существующего контейнера `crud-db`.
+Do not overwrite an existing configured `.env`. Replace `CHANGE_ME` in
+`DATABASE_URL` with the password of the existing `crud-db` container.
 
-PostgreSQL доступен через порт `5433` на компьютере и порт `5432` внутри контейнера.
-Системный PostgreSQL на порту `5432` останавливать не нужно.
-Frontend в текущем варианте отдельного `.env` не требует.
+PostgreSQL is available on port `5433` on the host and port `5432` inside the
+container. You do not need to stop the system PostgreSQL instance on port `5432`.
+The current frontend does not require a separate `.env` file.
 
-### База данных
+### Database
 
-Сначала проверь, существует ли контейнер:
+First, check whether the container exists:
 
 ```bash
 docker ps -a --filter name=crud-db
 ```
 
-Если он существует, используй `docker start crud-db`. Не пересоздавай контейнер
-или volume, чтобы исправить обычную остановку базы.
+If it exists, use `docker start crud-db`. Do not recreate the container or volume
+just to restart a stopped database.
 
-Только на новом компьютере, где `crud-db` отсутствует, можно создать контейнер:
+Only on a new computer where `crud-db` does not exist, create the container:
 
 ```bash
 docker volume create crud-postgres-data
@@ -102,11 +102,12 @@ docker run --name crud-db \
   --detach postgres:17-alpine
 ```
 
-Перед выполнением замени `CHANGE_ME` на свой локальный пароль и укажи тот же
-пароль в `.env`. При специальных символах в пароле учитывай URL-кодирование
-в `DATABASE_URL` и правила кавычек shell. Эти настройки предназначены для локальной разработки.
+Before running this command, replace `CHANGE_ME` with your local password and
+use the same password in `.env`. If the password contains special characters,
+account for URL encoding in `DATABASE_URL` and shell quoting rules.
+These settings are intended for local development.
 
-Дождись `accepting connections`:
+Wait for `accepting connections`:
 
 ```bash
 docker exec crud-db pg_isready -U postgres -d crud_app
@@ -114,30 +115,31 @@ docker exec crud-db pg_isready -U postgres -d crud_app
 
 ### Prisma
 
-Сгенерируй клиент, который не хранится в Git:
+Generate the client, which is not stored in Git:
 
 ```bash
 npx prisma generate
 ```
 
-Для новой пустой базы примени существующие миграции:
+For a new, empty database, apply the existing migrations:
 
 ```bash
 npx prisma migrate deploy
 ```
 
-Эта команда меняет структуру базы. Для существующей базы сначала проверь состояние:
+This command changes the database structure. For an existing database, check
+its status first:
 
 ```bash
 npx prisma migrate status
 ```
 
-Не запускай `prisma migrate reset` для обычного запуска проекта.
-После подготовки переходи к разделу «Обычный запуск».
+Do not run `prisma migrate reset` as part of regular startup.
+After setup, follow the steps in “Regular startup”.
 
-## Проверка работы
+## Verify the application
 
-В отдельном терминале:
+In a separate terminal:
 
 ```bash
 curl http://localhost:4000/health
@@ -145,51 +147,52 @@ curl http://localhost:4000/api/v1/users
 curl http://localhost:4000/api/v1/courses
 ```
 
-`/health` возвращает `{"status":"ok"}` и проверяет HTTP-сервер.
-Запросы к Users и Courses дополнительно обращаются к базе данных.
-В браузере доступны страницы `/users` и `/courses`.
+`/health` returns `{"status":"ok"}` and checks the HTTP server.
+Requests to Users and Courses also access the database.
+The `/users` and `/courses` pages are available in the browser.
 
-Проверка TypeScript для backend запускается из корня:
+Run the backend TypeScript check from the project root:
 
 ```bash
 npm run typecheck
 ```
 
-Для frontend:
+For the frontend:
 
 ```bash
 cd web
 npx tsc --noEmit --incremental false
 ```
 
-В текущем корневом `tsconfig.json` нет ограничения `include` для backend:
-корневая проверка также захватывает `web/` и может выдавать ошибки из-за разных
-настроек frontend и backend. Проверка frontend использует свой `web/tsconfig.json`.
+The current root `tsconfig.json` does not restrict `include` to the backend.
+The root check also picks up `web/` and may report errors because the frontend
+and backend use different settings. The frontend check uses its own
+`web/tsconfig.json`.
 
-## Остановка
+## Stop the application
 
-Нажми `Ctrl+C` в терминале frontend и в терминале backend.
-Если нужно остановить базу проекта:
+Press `Ctrl+C` in both the frontend and backend terminals.
+If you also need to stop the project database:
 
 ```bash
 docker stop crud-db
 ```
 
-При следующем запуске используй `docker start crud-db`.
+Use `docker start crud-db` the next time you start the project.
 
-## Перед загрузкой в GitHub
+## Before pushing to GitHub
 
-В Git должны попасть исходники, оба `package.json` и `package-lock.json`,
-Prisma schema и миграции, `.gitignore`, `.env.example` и документация.
-`.env`, `node_modules/`, `generated/prisma/`, `.next/`, логи, дампы базы
-и локальные ключи исключены правилами `.gitignore`.
+Commit the source files, both `package.json` and `package-lock.json` files,
+the Prisma schema and migrations, `.gitignore`, `.env.example`, and documentation.
+The `.gitignore` rules exclude `.env`, `node_modules/`, `generated/prisma/`,
+`.next/`, logs, database dumps, and local keys.
 
-Если внутри `web/` есть собственная папка `.git`, это отдельный репозиторий.
-Чтобы хранить весь проект в одном GitHub-репозитории, сначала сохрани его историю
-и реши, как объединить репозитории. Простое добавление вложенного репозитория
-может записать только ссылку на коммит вместо исходников frontend.
+If `web/` contains its own `.git` directory, it is a separate repository.
+To keep the entire project in one GitHub repository, first preserve that history
+and decide how to combine the repositories. Simply adding a nested repository
+may record only a commit reference instead of the frontend source files.
 
-Перед коммитом из корня общего репозитория проверь:
+Before committing, check the following from the shared repository root:
 
 ```bash
 git status --short
@@ -198,11 +201,11 @@ git ls-files -- .env ':(glob)**/.env' ':(glob)**/.env.*'
 git diff --cached --stat
 ```
 
-Среди отслеживаемых env-файлов допустим только безопасный `.env.example`.
-`.gitignore` не удаляет файлы из старых коммитов и не перестаёт отслеживать уже
-добавленные файлы. Если настоящий секрет попадал в Git, его нужно заменить
-и отдельно разобраться с историей.
+Among tracked environment files, only a safe `.env.example` should be included.
+Adding a file to `.gitignore` does not remove it from earlier commits or stop Git
+from tracking it if it was already added. If a real secret was committed, rotate
+it and address the Git history separately.
 
-Публикация исходников в GitHub и запуск API в интернете — разные действия.
-Текущий CRUD предназначен для локального обучения; перед публичным размещением
-API нужны аутентификация и проверка прав доступа.
+Publishing source code on GitHub and exposing the API to the internet are
+separate actions. The current CRUD is intended for local learning; authentication
+and authorization are required before exposing the API publicly.
