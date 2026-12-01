@@ -1,0 +1,123 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  LECTURER
+  STAFF
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  password    String
+  role        Role         @default(STUDENT)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  groups      Group[]
+  enrollments Enrollment[]
+  attendance  Attendance[]
+
+  @@map("users")
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  groups      Group[]
+
+  @@map("courses")
+}
+
+model Group {
+  id          Int          @id @default(autoincrement())
+  name        String
+  courseId    Int
+  lecturerId  Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  enrollments Enrollment[]
+  sessions    Session[]
+
+  course   Course @relation(fields: [courseId], references: [id])
+  lecturer User   @relation(fields: [lecturerId], references: [id])
+
+  @@index([courseId])
+  @@index([lecturerId])
+  @@map("groups")
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  groupId   Int
+  createdAt DateTime @default(now())
+
+  student User  @relation(fields: [studentId], references: [id])
+  group   Group @relation(fields: [groupId], references: [id])
+
+  @@unique([studentId, groupId])
+  @@index([groupId])
+  @@map("enrollments")
+}
+
+model Session {
+  id         Int           @id @default(autoincrement())
+  groupId    Int
+  title      String
+  startsAt   DateTime
+  endsAt     DateTime
+  status     SessionStatus @default(SCHEDULED)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  attendance Attendance[]
+
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@index([groupId, startsAt])
+  @@map("sessions")
+}
+
+model Attendance {
+  id        Int              @id @default(autoincrement())
+  sessionId Int
+  studentId Int
+  status    AttendanceStatus
+  checkedAt DateTime?
+  note      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id])
+  student User    @relation(fields: [studentId], references: [id])
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@map("attendance")
+}

@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Local environment and credentials
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.codex/
+.agents/
+
+# Generated Prisma Client (regenerate with npx prisma generate)
+/generated/prisma/
+
+# Build output and caches
+.next/
+out/
+dist/
+build/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+logs/
+*.log
+
+# Local database files and backups; keep prisma/migrations/*.sql
+/postgres-data/
+/pgdata/
+/backups/
+/dumps/
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+
+# Editor and operating system files
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
